@@ -1,50 +1,89 @@
-# Welcome to your Expo app 👋
+﻿# GeoLoop
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+GeoLoop is an Expo + React Native app with a clean app-first folder structure.
 
-## Get started
+## Project Structure
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+Geoloop/
+  index.js
+  app.json
+  package.json
+  app/
+    _layout.jsx
+    index.js
+    (auth)/
+      _layout.jsx
+      SplashScreen.js
+      AccessPortalScreen.js
+    (tabs)/
+      _layout.jsx
+      DashboardScreen.js
+      LiveTrackingScreen.js
+      MissionsScreen.js
+      LeaderboardScreen.js
+      profile/
+        _layout.jsx
+        index.js
+        settings.js
+  assets/
+    fonts/
+    images/
+  components/
+    common/
+      ThemeToggleButton.js
+  constants/
+    .gitkeep
+  context/
+    ThemeContext.js
+  data/
+    appData.js
+    screens.js
+  scripts/
+    download_screens.js
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Navigation is handled by Expo Router layouts and route files inside `app/` (no separate navigation folder).
 
-## Learn more
+## How To Run
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Open terminal in project folder:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+cd Geoloop
+```
 
-## Join the community
+2. Install dependencies:
 
-Join our community of developers creating universal apps.
+```bash
+npm install
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+3. Start Expo dev server:
+
+```bash
+npm start
+```
+
+4. Run on your target platform:
+
+```bash
+npm run android
+npm run ios
+npm run web
+```
+
+## Notes
+
+- For a physical Android/iOS device, install Expo Go and scan the QR code from `npm start`.
+- If Metro cache causes stale output, restart with:
+
+```bash
+npx expo start -c
+```
+
+- If PowerShell blocks `npm` with an execution policy error, run commands in Command Prompt, or run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```

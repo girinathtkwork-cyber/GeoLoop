@@ -43,9 +43,9 @@ async function main() {
     }
   }
   
-  const srcDir = path.join(__dirname, '../src/assets');
-  if (!fs.existsSync(srcDir)) {
-    fs.mkdirSync(srcDir, { recursive: true });
+  const dataDir = path.join(__dirname, '../data');
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
   }
   
   let jsContent = 'export const screens = {\n';
@@ -61,7 +61,7 @@ async function main() {
   }
   jsContent += '};\n';
   
-  fs.writeFileSync(path.join(srcDir, 'screens.js'), jsContent);
+  fs.writeFileSync(path.join(dataDir, 'screens.js'), jsContent);
   console.log('Successfully created screens.js');
 }
 
