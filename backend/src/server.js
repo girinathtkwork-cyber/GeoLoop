@@ -6,6 +6,8 @@ import cors from 'cors'
 
 import authRoutes from './routes/authRoutes.js'
 import profileRoutes from './routes/profileRoutes.js' 
+import statsRoutes from './routes/statsRoutes.js'
+import passportRoutes from './routes/passportRoutes.js'
 
 const app = express()
 
@@ -28,7 +30,9 @@ app.get('/', (req, res) => {
  * Routes
  */
 app.use('/auth', authRoutes)
-app.use('/profile', profileRoutes)  // ✅ ADD THIS
+app.use('/profile', profileRoutes)
+app.use('/stats', statsRoutes)
+app.use('/passport', passportRoutes)
 
 /**
  * Server start

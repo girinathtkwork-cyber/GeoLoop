@@ -27,3 +27,19 @@ export async function createProfile(userId, email, username) {
 
   return data
 }
+
+export async function updateProfileById(userId, updates) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(updates)
+    .eq('id', userId)
+    .select()
+    .single()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+

@@ -1,19 +1,9 @@
 import express from 'express'
+import * as profileController from '../controllers/profileController.js'
 
 const router = express.Router()
 
-router.get('/:id', (req, res) => {
-    res.json({
-        success: true,
-        message: 'Profile route placeholder - not implemented yet'
-    })
-})
+router.get('/:id', profileController.getProfile)
+router.put('/:id', profileController.updateProfile)
 
-router.put('/:id', (req, res) => {
-    res.json({
-        success: true,
-        message: 'Update profile placeholder - not implemented yet'
-    })
-})
-
-export default router
+export default router
