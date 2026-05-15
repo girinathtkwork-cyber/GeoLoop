@@ -9,7 +9,7 @@ export default function AuthLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="SplashScreen" />
-      <Stack.Screen name="AccessPortalScreen" />
+      <Stack.Screen name="SigninScreen" />
       <Stack.Screen name="SignupScreen" />
       <Stack.Screen name="OnboardingScreen" />
     </Stack>

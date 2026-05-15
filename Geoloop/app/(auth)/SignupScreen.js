@@ -175,7 +175,7 @@ export default function SignupScreen() {
         </View>
 
         {/* Login link */}
-        <Pressable onPress={() => router.replace('/(auth)/AccessPortalScreen')}>
+        <Pressable onPress={() => router.replace('/(auth)/SigninScreen')}>
           <Text style={[styles.linkText, { color: colors.accent }]}>
             Initialize Uplink →
           </Text>

@@ -14,23 +14,23 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 
-export default function AccessPortalScreen() {
+export default function SigninScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { login, isLoading } = useAuth();
 
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
   async function handleLogin() {
     setError('');
-    if (!username || !password) {
-      setError('Username and password are required');
+    if (!email || !password) {
+      setError('Email and password are required');
       return;
     }
-    const result = await login(username, password);
+    const result = await login(email, password);
     if (result.success) {
       router.replace('/(tabs)/DashboardScreen');
     } else {
@@ -68,16 +68,17 @@ export default function AccessPortalScreen() {
           </View>
         )}
 
-        <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Username</Text>
+        <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Email</Text>
         <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Ionicons name="at" size={18} color={colors.textMuted} style={styles.inputIcon} />
+          <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
           <TextInput
-            placeholder="Explorer name"
+            placeholder="explorer@geoloop.io"
             placeholderTextColor={colors.textMuted}
             style={[styles.input, { color: colors.textPrimary }]}
-            value={username}
-            onChangeText={setUsername}
+            value={email}
+            onChangeText={setEmail}
             autoCapitalize="none"
+            keyboardType="email-address"
           />
         </View>
 

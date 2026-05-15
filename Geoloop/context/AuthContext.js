@@ -26,10 +26,10 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function login(username, password) {
+  async function login(email, password) {
     setIsLoading(true);
     try {
-      const { user: u } = await authService.login(username, password);
+      const { user: u } = await authService.login(email, password);
       setUser(u);
       setIsAuthenticated(true);
       return { success: true };
@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
   async function signup(username, email, password) {
     setIsLoading(true);
     try {
-      const { user: u } = await authService.signup(username, email, password);
+      const { user: u } = await authService.signup(email, password, username);
       setUser(u);
       setIsAuthenticated(true);
       return { success: true };

@@ -1,92 +1,89 @@
-/**
- * Auth Service — handles signup, login, logout, session.
- * Currently uses mock data. Swap internals when backend is ready.
- */
-
-// Mock session storage
-let _currentSession = null;
-let _currentUser = null;
-
-const MOCK_USERS = {
-  explorer: { id: 'u1', username: 'Explorer_Alpha', email: 'explorer@geoloop.io' },
-};
+import { supabase } from '../lib/supabase'; // imports supabase client connection
 
 export const authService = {
-  /**
-   * Sign up a new user
-   */
-  async signup(username, email, password) {
-    // TODO: Replace with supabase.auth.signUp()
-    await _delay(800);
 
-    if (!username || !email || !password) {
-      throw new Error('All fields are required');
-    }
-    if (password.length < 6) {
-      throw new Error('Password must be at least 6 characters');
+  // SIGNUP
+  async signup(email, password, username) { // creates new account
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          username,
+        },
+      },
+    });
+
+    if (error) {
+      throw new Error(error.message);
     }
 
-    const user = { id: `u_${Date.now()}`, username, email };
-    _currentUser = user;
-    _currentSession = { token: `mock_token_${Date.now()}`, user };
-    return { user, session: _currentSession };
+    return data;
   },
 
-  /**
-   * Log in an existing user
-   */
-  async login(username, password) {
-    // TODO: Replace with supabase.auth.signInWithPassword()
-    await _delay(800);
+  // LOGIN
+  async login(email, password) {
 
-    if (!username || !password) {
-      throw new Error('Username and password are required');
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+    if (error) {
+      throw new Error(error.message);
     }
 
-    // Mock: accept any credentials
-    const user = { ...MOCK_USERS.explorer, username };
-    _currentUser = user;
-    _currentSession = { token: `mock_token_${Date.now()}`, user };
-    return { user, session: _currentSession };
+    return data;
   },
 
-  /**
-   * Log out the current user
-   */
+  // LOGOUT
   async logout() {
-    // TODO: Replace with supabase.auth.signOut()
-    await _delay(300);
-    _currentUser = null;
-    _currentSession = null;
-    return { success: true };
+
+    const { error } =
+      await supabase.auth.signOut();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return true;
   },
 
-  /**
-   * Get current session (if any)
-   */
+  // GET CURRENT SESSION
   async getSession() {
-    // TODO: Replace with supabase.auth.getSession()
-    await _delay(200);
-    return _currentSession;
+
+    const { data, error } =
+      await supabase.auth.getSession();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return data.session;
   },
 
-  /**
-   * Get current user
-   */
-  getUser() {
-    return _currentUser;
+  // GET CURRENT USER
+  async getUser() {
+
+    const { data, error } =
+      await supabase.auth.getUser();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return data.user;
   },
 
-  /**
-   * Listen for auth state changes
-   */
+  // LISTEN FOR AUTH CHANGES
   onAuthStateChange(callback) {
-    // TODO: Replace with supabase.auth.onAuthStateChange()
-    // Return unsubscribe function
-    return () => {};
+
+    return supabase.auth.onAuthStateChange(
+      (event, session) => {
+        callback(event, session);
+      }
+    );
   },
 };
-
-function _delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}

@@ -14,7 +14,7 @@ const icons = {
   LiveTrackingScreen: ['scan-outline', 'scan'],
   LeaderboardScreen: ['bar-chart-outline', 'bar-chart'],
   FriendsScreen: ['people-outline', 'people'],
-  profile: ['cube-outline', 'cube'],
+  profile: ['person-outline', 'person'],
 };
 
 export default function TabsLayout() {
@@ -62,7 +62,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="LiveTrackingScreen" options={{ title: 'Scan' }} />
       <Tabs.Screen name="LeaderboardScreen" options={{ title: 'Rank' }} />
       <Tabs.Screen name="FriendsScreen" options={{ title: 'Friends' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Cargo' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
       {/* Hidden screens — accessible via navigation only */}
       <Tabs.Screen name="MissionsScreen" options={{ href: null }} />
       <Tabs.Screen name="NotificationsScreen" options={{ href: null }} />

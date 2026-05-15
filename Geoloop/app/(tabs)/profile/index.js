@@ -11,10 +11,14 @@ import { useRouter } from 'expo-router';
 
 import { achievements, profileStats } from '../../../data/appData';
 import { useTheme } from '../../../context/ThemeContext';
+import { useAuth } from '../../../context/AuthContext';
 
 export default function PlayerProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { user } = useAuth();
+  
+  const username = user?.user_metadata?.username || 'Explorer';
 
   return (
     <ScrollView
@@ -44,7 +48,7 @@ export default function PlayerProfileScreen() {
           <Ionicons name="rocket" size={40} color="#fff" />
         </View>
 
-        <Text style={[styles.name, { color: colors.textPrimary }]}>Explorer_Alpha</Text>
+        <Text style={[styles.name, { color: colors.textPrimary }]}>{username}</Text>
         <Text style={[styles.role, { color: colors.textSecondary }]}>Level 42 Master Pathfinder</Text>
 
         <View style={styles.pillRow}>

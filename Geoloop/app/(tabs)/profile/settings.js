@@ -28,7 +28,7 @@ export default function SettingsScreen() {
 
   async function handleLogout() {
     await logout();
-    router.replace('/(auth)/AccessPortalScreen');
+    router.replace('/(auth)/SigninScreen');
   }
 
   return (

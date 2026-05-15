@@ -39,7 +39,7 @@ export default function SplashScreen() {
     }).start();
 
     const timer = setTimeout(() => {
-      router.replace('/(auth)/AccessPortalScreen');
+      router.replace('/(auth)/SigninScreen');
     }, 2800);
 
     return () => clearTimeout(timer);
