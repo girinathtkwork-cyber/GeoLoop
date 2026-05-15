@@ -1,14 +1,9 @@
 import * as authService from '../services/authService.js'
-import { AuthAppError } from '../utils/authErrors.js'
-import { validateLoginInput, validateSignupInput } from '../utils/validators.js'
 
 function handleError(res, error) {
-  const statusCode = error instanceof AuthAppError ? error.statusCode : 500
-  const message =
-    error instanceof AuthAppError
-      ? error.message
-      : 'Authentication failed. Please try again.'
-  const code = error instanceof AuthAppError ? error.code : 'AUTH_FAILED'
+  const statusCode = error.statusCode || 500
+  const message = error.message || 'Authentication failed. Please try again.'
+  const code = error.code || 'AUTH_FAILED'
 
   return res.status(statusCode).json({
     success: false,
@@ -19,21 +14,23 @@ function handleError(res, error) {
 
 export async function signup(req, res) {
   try {
-    const validation = validateSignupInput(req.body)
+    const { email, password, username } = req.body
 
-    if (!validation.valid) {
+    if (!email || !password || !username) {
       return res.status(400).json({
         success: false,
-        message: validation.message,
+        message: 'Missing required fields: email, password, and username',
         code: 'VALIDATION_ERROR',
       })
     }
 
-    const result = await authService.signup(validation.value)
+    const { user, profile, stats } = await authService.signup({ email, password, username })
 
     return res.status(201).json({
       success: true,
-      ...result,
+      user,
+      profile,
+      stats,
     })
   } catch (error) {
     return handleError(res, error)
@@ -42,17 +39,17 @@ export async function signup(req, res) {
 
 export async function login(req, res) {
   try {
-    const validation = validateLoginInput(req.body)
+    const { email, password } = req.body
 
-    if (!validation.valid) {
+    if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: validation.message,
+        message: 'Missing required fields: email and password',
         code: 'VALIDATION_ERROR',
       })
     }
 
-    const result = await authService.login(validation.value)
+    const result = await authService.login({ email, password })
 
     return res.status(200).json({
       success: true,
