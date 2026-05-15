@@ -1,16 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
-import { supabase } from '../config/supabase.js'
-import { AppError } from '../utils/AppError.js'
+import  supabase  from '../config/supabase.js'
+import { AuthAppError, mapAuthError, mapConfigError } from '../utils/authErrors.js'
 
 function getServiceRoleClient() {
   const url = process.env.SUPABASE_URL
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!url || !serviceRoleKey) {
-    throw new AppError(
-      'Server misconfiguration: SUPABASE_SERVICE_ROLE_KEY is required for signup',
-      500
-    )
+    throw mapConfigError()
   }
 
   return createClient(url, serviceRoleKey, {
@@ -19,24 +16,6 @@ function getServiceRoleClient() {
       persistSession: false,
     },
   })
-}
-
-function mapAuthError(error) {
-  const message = error?.message ?? 'Authentication failed'
-
-  if (message.toLowerCase().includes('invalid login credentials')) {
-    return new AppError('Invalid email or password', 401)
-  }
-
-  if (message.toLowerCase().includes('already registered')) {
-    return new AppError('Email is already registered', 409)
-  }
-
-  if (message.toLowerCase().includes('duplicate key')) {
-    return new AppError('Username is already taken', 409)
-  }
-
-  return new AppError(message, 400)
 }
 
 function sanitizeUser(user) {
@@ -79,58 +58,76 @@ async function createProfileAndStats(adminClient, userId, email, username) {
 }
 
 export async function signup({ email, password, username }) {
-  const adminClient = getServiceRoleClient()
-
-  const { data: authData, error: authError } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { username },
-    },
-  })
-
-  if (authError) {
-    throw mapAuthError(authError)
-  }
-
-  const user = authData.user
-
-  if (!user) {
-    throw new AppError('Signup failed: no user returned from Supabase', 500)
-  }
-
   try {
-    const { profile, stats } = await createProfileAndStats(
-      adminClient,
-      user.id,
-      email,
-      username
-    )
+    const adminClient = getServiceRoleClient()
 
-    return {
-      user: sanitizeUser(user),
-      profile,
-      stats,
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { username },
+      },
+    })
+
+    if (authError) {
+      throw mapAuthError(authError)
+    }
+
+    const user = authData.user
+
+    if (!user) {
+      throw new AuthAppError(
+        'Authentication failed. Please try again.',
+        500,
+        'AUTH_FAILED'
+      )
+    }
+
+    try {
+      const { profile, stats } = await createProfileAndStats(
+        adminClient,
+        user.id,
+        email,
+        username
+      )
+
+      return {
+        user: sanitizeUser(user),
+        profile,
+        stats,
+      }
+    } catch (error) {
+      await adminClient.auth.admin.deleteUser(user.id)
+      throw mapAuthError(error)
     }
   } catch (error) {
-    await adminClient.auth.admin.deleteUser(user.id)
-    throw error
+    if (error instanceof AuthAppError) {
+      throw error
+    }
+    throw mapAuthError(error)
   }
 }
 
 export async function login({ email, password }) {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
 
-  if (error) {
+    if (error) {
+      throw mapAuthError(error)
+    }
+
+    return {
+      user: sanitizeUser(data.user),
+      session: data.session,
+    }
+  } catch (error) {
+    if (error instanceof AuthAppError) {
+      throw error
+    }
     throw mapAuthError(error)
-  }
-
-  return {
-    user: sanitizeUser(data.user),
-    session: data.session,
   }
 }
 

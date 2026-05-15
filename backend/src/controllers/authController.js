@@ -1,15 +1,19 @@
 import * as authService from '../services/authService.js'
-import { AppError } from '../utils/AppError.js'
+import { AuthAppError } from '../utils/authErrors.js'
 import { validateLoginInput, validateSignupInput } from '../utils/validators.js'
 
 function handleError(res, error) {
-  const statusCode = error instanceof AppError ? error.statusCode : 500
+  const statusCode = error instanceof AuthAppError ? error.statusCode : 500
   const message =
-    error instanceof AppError ? error.message : 'Internal server error'
+    error instanceof AuthAppError
+      ? error.message
+      : 'Authentication failed. Please try again.'
+  const code = error instanceof AuthAppError ? error.code : 'AUTH_FAILED'
 
   return res.status(statusCode).json({
     success: false,
     message,
+    code,
   })
 }
 
@@ -21,6 +25,7 @@ export async function signup(req, res) {
       return res.status(400).json({
         success: false,
         message: validation.message,
+        code: 'VALIDATION_ERROR',
       })
     }
 
@@ -43,6 +48,7 @@ export async function login(req, res) {
       return res.status(400).json({
         success: false,
         message: validation.message,
+        code: 'VALIDATION_ERROR',
       })
     }
 
