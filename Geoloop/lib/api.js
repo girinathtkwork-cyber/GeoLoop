@@ -2,7 +2,6 @@
  * GeoLoop API Client
  * 
  * Single file that handles all communication with the Express backend.
- * Backend source: Riya's branch (backend/ folder at repo root).
  *
  * Backend endpoints:
  *   POST /auth/signup            → { email, password, username }
