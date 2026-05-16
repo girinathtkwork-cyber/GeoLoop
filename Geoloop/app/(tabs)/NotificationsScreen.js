@@ -9,8 +9,14 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 
-import { notificationService } from '../../services/notificationService';
 import { useTheme } from '../../context/ThemeContext';
+
+// TODO: Replace with backend API when notification endpoints are ready
+const notificationService = {
+  async getAll() { return []; },
+  async markRead(id) { return true; },
+  async markAllRead() { return true; },
+};
 
 const ICON_MAP = {
   territory_attack: { name: 'warning', color: 'accent', bg: 'accentSoft' },

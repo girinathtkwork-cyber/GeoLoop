@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,16 +9,50 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 
-import { achievements, profileStats } from '../../../data/appData';
+import { achievements, profileStats as fallbackStats } from '../../../data/appData';
 import { useTheme } from '../../../context/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
+import * as api from '../../../lib/api';
 
 export default function PlayerProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
-  
-  const username = user?.user_metadata?.username || 'Explorer';
+
+  const [profile, setProfile] = useState(null);
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    if (user?.id) loadData();
+  }, [user?.id]);
+
+  async function loadData() {
+    try {
+      const [p, s] = await Promise.all([
+        api.getProfile(user.id),
+        api.getStats(user.id),
+      ]);
+      setProfile(p);
+      setStats(s);
+    } catch (e) {
+      console.log('Failed to load profile/stats, using fallbacks:', e.message);
+    }
+  }
+
+  const username = profile?.username || user?.user_metadata?.username || 'Explorer';
+  const level = profile?.level ?? 1;
+  const xp = profile?.xp ?? 0;
+  const loopPoints = stats?.loop_points ?? 0;
+
+  // Build stats grid from real data, fallback to mock if not loaded
+  const profileStats = stats
+    ? [
+        { id: 'p1', label: 'Missions', value: String(stats.missions_completed ?? 0) },
+        { id: 'p2', label: 'Travelled', value: `${stats.distance_travelled ?? 0} km` },
+        { id: 'p3', label: 'Energy', value: String(stats.energy ?? 0) },
+        { id: 'p4', label: 'Rank', value: stats.global_rank ? `#${stats.global_rank}` : '—' },
+      ]
+    : fallbackStats;
 
   return (
     <ScrollView
@@ -49,12 +83,12 @@ export default function PlayerProfileScreen() {
         </View>
 
         <Text style={[styles.name, { color: colors.textPrimary }]}>{username}</Text>
-        <Text style={[styles.role, { color: colors.textSecondary }]}>Level 42 Master Pathfinder</Text>
+        <Text style={[styles.role, { color: colors.textSecondary }]}>Level {level} Explorer</Text>
 
         <View style={styles.pillRow}>
           <View style={[styles.pointsPill, { backgroundColor: colors.warning }]}>
             <Ionicons name="star" size={14} color="#1a0a12" />
-            <Text style={styles.pointsText}>2,450 Loop Points</Text>
+            <Text style={styles.pointsText}>{loopPoints.toLocaleString()} Loop Points</Text>
           </View>
           <View style={[styles.rankPill, { backgroundColor: colors.aqua }]}>
             <Ionicons name="globe-outline" size={14} color="#0f1a2d" />

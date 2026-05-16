@@ -2,8 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { friendService } from '../../services/friendService';
 import { useTheme } from '../../context/ThemeContext';
+
+// TODO: Replace with backend API when friend endpoints are ready
+const friendService = {
+  async getFriends() { return []; },
+  async getPendingRequests() { return []; },
+  async searchUsers(q) { return []; },
+  async sendRequest(id) { return true; },
+  async acceptRequest(id) { return true; },
+  async rejectRequest(id) { return true; },
+};
 
 export default function FriendsScreen() {
   const router = useRouter();

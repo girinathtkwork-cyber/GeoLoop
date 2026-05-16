@@ -9,8 +9,12 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 
-import { activityService } from '../../services/activityService';
 import { useTheme } from '../../context/ThemeContext';
+
+// TODO: Replace with backend API when activity feed endpoints are ready
+const activityService = {
+  async getFeed() { return []; },
+};
 
 const ICON_MAP = {
   territory_captured: { name: 'flag', color: 'success', bg: 'greenCard' },

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { authService } from '../services/authService';
+import * as api from '../lib/api';
 
 const AuthContext = createContext(null);
 
@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
 
   async function checkSession() {
     try {
-      const session = await authService.getSession();
+      const session = await api.getSession();
       if (session?.user) {
         setUser(session.user);
         setIsAuthenticated(true);
@@ -26,10 +26,10 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function login(email, password) {
+  async function handleLogin(email, password) {
     setIsLoading(true);
     try {
-      const { user: u } = await authService.login(email, password);
+      const { user: u } = await api.login(email, password);
       setUser(u);
       setIsAuthenticated(true);
       return { success: true };
@@ -40,10 +40,10 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function signup(username, email, password) {
+  async function handleSignup(username, email, password) {
     setIsLoading(true);
     try {
-      const { user: u } = await authService.signup(email, password, username);
+      const { user: u } = await api.signup(email, password, username);
       setUser(u);
       setIsAuthenticated(true);
       return { success: true };
@@ -54,10 +54,10 @@ export function AuthProvider({ children }) {
     }
   }
 
-  async function logout() {
+  async function handleLogout() {
     setIsLoading(true);
     try {
-      await authService.logout();
+      await api.logout();
       setUser(null);
       setIsAuthenticated(false);
     } finally {
@@ -69,9 +69,9 @@ export function AuthProvider({ children }) {
     user,
     isLoading,
     isAuthenticated,
-    login,
-    signup,
-    logout,
+    login: handleLogin,
+    signup: handleSignup,
+    logout: handleLogout,
   }), [user, isLoading, isAuthenticated]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

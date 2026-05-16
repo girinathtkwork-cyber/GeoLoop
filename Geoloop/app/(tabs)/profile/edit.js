@@ -1,22 +1,48 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../../context/ThemeContext';
+import { useAuth } from '../../../context/AuthContext';
+import * as api from '../../../lib/api';
 
 export default function EditProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const [username, setUsername] = useState('Explorer_Alpha');
-  const [email, setEmail] = useState('explorer@geoloop.io');
+  const { user } = useAuth();
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user?.id) loadProfile();
+  }, [user?.id]);
+
+  async function loadProfile() {
+    try {
+      const profile = await api.getProfile(user.id);
+      setUsername(profile.username || '');
+      setEmail(profile.email || '');
+    } catch (e) {
+      // Fallback to auth context data
+      setUsername(user?.user_metadata?.username || '');
+      setEmail(user?.email || '');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSave() {
     setSaving(true);
-    // TODO: Wire to profileService.updateProfile({ username, email })
-    await new Promise((r) => setTimeout(r, 600));
-    setSaving(false);
-    router.back();
+    try {
+      await api.updateProfile(user.id, { username, email });
+      router.back();
+    } catch (e) {
+      Alert.alert('Error', e.message || 'Failed to save profile');
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
