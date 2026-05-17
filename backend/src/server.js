@@ -5,9 +5,11 @@ import express from 'express'
 import cors from 'cors'
 
 import authRoutes from './routes/authRoutes.js'
-import profileRoutes from './routes/profileRoutes.js' 
+import profileRoutes from './routes/profileRoutes.js'
 import statsRoutes from './routes/statsRoutes.js'
 import passportRoutes from './routes/passportRoutes.js'
+import leaderboardRoutes from './routes/leaderboardRoutes.js'
+import testRoutes from './routes/testRoutes.js'
 
 const app = express()
 
@@ -33,6 +35,8 @@ app.use('/auth', authRoutes)
 app.use('/profile', profileRoutes)
 app.use('/stats', statsRoutes)
 app.use('/passport', passportRoutes)
+app.use('/leaderboard', leaderboardRoutes)
+app.use('/api', testRoutes)
 
 /**
  * Server start
