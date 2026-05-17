@@ -106,9 +106,7 @@ export default function SplashScreen() {
 
       <Animated.View style={{ opacity: fadeAnim }}>
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          Your journey into the{' '}
-          <Text style={[styles.subtitleBold, { color: colors.textPrimary }]}>unknown</Text>
-          {'\n'}begins now.
+          Explore the world differently.
         </Text>
       </Animated.View>
 
@@ -122,7 +120,7 @@ export default function SplashScreen() {
       {/* Syncing Status */}
       <View style={styles.syncSection}>
         <Text style={[styles.syncText, { color: colors.textMuted }]}>
-          SYNCING SATELLITES
+          Getting things ready...
         </Text>
         <View style={[styles.progressTrack, { backgroundColor: colors.accentSoft }]}>
           <Animated.View
@@ -146,11 +144,6 @@ export default function SplashScreen() {
         <View style={[styles.pastelCircle, { backgroundColor: '#fef3c7', width: 30, height: 30 }]} />
         <View style={[styles.pastelCircle, { backgroundColor: '#fce7f3' }]} />
       </View>
-
-      {/* Footer */}
-      <Text style={[styles.footer, { color: colors.textMuted }]}>
-        © 2024 GEOLOOP EXPEDITIONS
-      </Text>
     </View>
   );
 }
@@ -282,11 +275,5 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     opacity: 0.7,
   },
-  footer: {
-    position: 'absolute',
-    bottom: 40,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1.5,
-  },
 });
+

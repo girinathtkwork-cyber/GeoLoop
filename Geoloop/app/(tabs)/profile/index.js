@@ -12,12 +12,14 @@ import { useRouter } from 'expo-router';
 import { achievements, profileStats as fallbackStats } from '../../../data/appData';
 import { useTheme } from '../../../context/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
+import { useToast } from '../../../context/ToastContext';
 import * as api from '../../../lib/api';
 
 export default function PlayerProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const toast = useToast();
 
   const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState(null);
@@ -35,7 +37,7 @@ export default function PlayerProfileScreen() {
       setProfile(p);
       setStats(s);
     } catch (e) {
-      console.log('Failed to load profile/stats, using fallbacks:', e.message);
+      toast.warning('Profile data unavailable — showing cached stats');
     }
   }
 

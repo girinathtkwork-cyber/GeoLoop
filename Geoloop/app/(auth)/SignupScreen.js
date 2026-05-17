@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,54 +12,71 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
+import { evaluatePassword, validatePasswordStrong } from '../../lib/passwordPolicy';
 
 export default function SignupScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { signup, isLoading } = useAuth();
+  const toast = useToast();
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
 
   async function handleSignup() {
-    setError('');
     if (!username || !email || !password || !confirmPassword) {
-      setError('All fields are required');
+      toast.error('All fields are required');
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      toast.error('Passwords do not match');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    const pw = validatePasswordStrong(password, { username, email });
+    if (!pw.valid) {
+      toast.error(pw.message);
       return;
     }
-
     const result = await signup(username, email, password);
     if (result.success) {
+      toast.success('Account created — welcome aboard!');
       router.replace('/(auth)/OnboardingScreen');
     } else {
-      setError(result.error || 'Signup failed');
+      const msg = result.error || 'Signup failed';
+      if (msg.startsWith('Network error')) {
+        toast.warning("Can't reach the server — is it running?");
+      } else {
+        toast.error(msg);
+      }
     }
   }
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      {/* Yellow decorative blob */}
-      <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.2 }]} />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(12, insets.top) : 0}
+      >
+        <ScrollView
+          style={[styles.container, { backgroundColor: colors.background }]}
+          contentContainerStyle={[styles.content, { paddingBottom: Math.max(30, insets.bottom + 20) }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+        >
+          {/* Yellow decorative blob */}
+          <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.2 }]} />
       <View style={[styles.pinkBlob, { backgroundColor: colors.accentSoft, opacity: 0.4 }]} />
 
       {/* Globe icon */}
@@ -66,7 +85,7 @@ export default function SignupScreen() {
       </View>
 
       <Text style={[styles.title, { color: colors.accent }]}>GeoLoop</Text>
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Create Operative</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Join the Loop</Text>
 
       {/* Gradient bar */}
       <View style={styles.gradientBar}>
@@ -77,20 +96,12 @@ export default function SignupScreen() {
 
       {/* Signup card */}
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {/* Error message */}
-        {!!error && (
-          <View style={[styles.errorBox, { backgroundColor: colors.accentSoft }]}>
-            <Ionicons name="alert-circle" size={16} color={colors.accent} />
-            <Text style={[styles.errorText, { color: colors.accent }]}>{error}</Text>
-          </View>
-        )}
-
         {/* Username */}
         <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Username</Text>
         <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="at" size={18} color={colors.textMuted} style={styles.inputIcon} />
           <TextInput
-            placeholder="Choose a callsign"
+            placeholder="Enter your username"
             placeholderTextColor={colors.textMuted}
             style={[styles.input, { color: colors.textPrimary }]}
             value={username}
@@ -104,7 +115,7 @@ export default function SignupScreen() {
         <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
           <TextInput
-            placeholder="operative@geoloop.io"
+            placeholder="Enter your email"
             placeholderTextColor={colors.textMuted}
             style={[styles.input, { color: colors.textPrimary }]}
             value={email}
@@ -119,7 +130,7 @@ export default function SignupScreen() {
         <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
           <TextInput
-            placeholder="Min. 6 characters"
+            placeholder="Strong password required"
             placeholderTextColor={colors.textMuted}
             secureTextEntry={!showPassword}
             style={[styles.input, { color: colors.textPrimary }]}
@@ -130,6 +141,23 @@ export default function SignupScreen() {
             <Ionicons name={showPassword ? 'eye-outline' : 'eye-off-outline'} size={18} color={colors.textMuted} />
           </Pressable>
         </View>
+
+        {password.length > 0 && (
+          <View style={styles.checklist}>
+            {evaluatePassword(password).map(rule => (
+              <View key={rule.key} style={styles.checkRow}>
+                <Ionicons
+                  name={rule.met ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={16}
+                  color={rule.met ? (colors.success || '#10b981') : colors.textMuted}
+                />
+                <Text style={[styles.checkText, { color: rule.met ? colors.textPrimary : colors.textMuted }]}>
+                  {rule.label}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* Confirm Password */}
         <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Confirm Password</Text>
@@ -161,8 +189,7 @@ export default function SignupScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Text style={styles.primaryButtonText}>Create Operative</Text>
-              <Ionicons name="rocket-outline" size={18} color="#fff" />
+              <Text style={styles.primaryButtonText}>Sign Up</Text>
             </>
           )}
         </Pressable>
@@ -177,22 +204,19 @@ export default function SignupScreen() {
         {/* Login link */}
         <Pressable onPress={() => router.replace('/(auth)/SigninScreen')}>
           <Text style={[styles.linkText, { color: colors.accent }]}>
-            Initialize Uplink →
+            Sign In →
           </Text>
         </Pressable>
       </View>
-
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={[styles.versionText, { color: colors.textMuted }]}>
-          SYSTEM V2.4.0 • LOCAL UPLINK STABLE
-        </Text>
-      </View>
-    </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1 },
+  keyboardContainer: { flex: 1 },
   container: { flex: 1 },
   content: { alignItems: 'center', paddingTop: 50, paddingHorizontal: 24, paddingBottom: 30 },
   yellowBlob: { position: 'absolute', top: 40, right: -50, width: 160, height: 160, borderRadius: 999 },
@@ -212,11 +236,6 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.06, shadowRadius: 16, elevation: 4,
   },
-  errorBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    padding: 12, borderRadius: 12, marginBottom: 14,
-  },
-  errorText: { fontSize: 13, fontWeight: '600', flex: 1 },
   fieldLabel: { fontSize: 13, fontWeight: '700', marginBottom: 6 },
   inputWrap: {
     flexDirection: 'row', alignItems: 'center',
@@ -237,6 +256,9 @@ const styles = StyleSheet.create({
   dividerLine: { flex: 1, height: 1 },
   dividerText: { fontSize: 13, fontWeight: '500' },
   linkText: { fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  footer: { marginTop: 30, alignItems: 'center' },
-  versionText: { fontSize: 10, fontWeight: '600', letterSpacing: 1.2 },
+  checklist: { marginBottom: 14, paddingHorizontal: 4 },
+  checkRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  checkText: { fontSize: 13, marginLeft: 8, fontWeight: '500' },
 });
+
+

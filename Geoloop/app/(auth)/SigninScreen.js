@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,49 +12,68 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useToast } from '../../context/ToastContext';
 
 export default function SigninScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { login, isLoading } = useAuth();
+  const toast = useToast();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
 
   async function handleLogin() {
-    setError('');
     if (!email || !password) {
-      setError('Email and password are required');
+      toast.error('Email and password are required');
       return;
     }
     const result = await login(email, password);
     if (result.success) {
+      const username = result.user?.user_metadata?.username || 'Explorer';
+      toast.success(`Welcome back, ${username}!`);
       router.replace('/(tabs)/DashboardScreen');
     } else {
-      setError(result.error || 'Login failed');
+      const msg = result.error || 'Login failed';
+      if (msg.startsWith('Network error')) {
+        toast.warning("Can't reach the server — is it running?");
+      } else if (msg.startsWith('Account temporarily locked')) {
+        toast.warning(msg);
+      } else {
+        toast.error(msg);
+      }
     }
   }
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.25 }]} />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(12, insets.top) : 0}
+      >
+        <ScrollView
+          style={[styles.container, { backgroundColor: colors.background }]}
+          contentContainerStyle={[styles.content, { paddingBottom: Math.max(30, insets.bottom + 20) }]}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+        >
+          <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.25 }]} />
 
       <View style={[styles.globeWrap, { backgroundColor: colors.accent }]}>
         <Ionicons name="globe-outline" size={32} color="#fff" />
       </View>
 
       <Text style={[styles.title, { color: colors.accent }]}>GeoLoop</Text>
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Access Portal</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Explore. Connect. Navigate.</Text>
 
       <View style={styles.gradientBar}>
         <View style={[styles.gradientSegment, { backgroundColor: '#c0092e', flex: 2 }]} />
@@ -61,13 +82,6 @@ export default function SigninScreen() {
       </View>
 
       <View style={[styles.loginCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        {!!error && (
-          <View style={[styles.errorBox, { backgroundColor: colors.accentSoft }]}>
-            <Ionicons name="alert-circle" size={16} color={colors.accent} />
-            <Text style={[styles.errorText, { color: colors.accent }]}>{error}</Text>
-          </View>
-        )}
-
         <Text style={[styles.fieldLabel, { color: colors.textPrimary }]}>Email</Text>
         <View style={[styles.inputWrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
@@ -113,8 +127,8 @@ export default function SigninScreen() {
             <ActivityIndicator color="#fff" />
           ) : (
             <>
-              <Text style={styles.primaryButtonText}>Initialize Uplink</Text>
-              <Text style={styles.buttonIcon}>⚡</Text>
+              <Text style={styles.primaryButtonText}>Sign In</Text>
+              <Text style={styles.buttonIcon}></Text>
             </>
           )}
         </Pressable>
@@ -128,26 +142,19 @@ export default function SigninScreen() {
         <Pressable onPress={() => router.push('/(auth)/SignupScreen')}>
           <Text style={[styles.createText, { color: colors.textSecondary }]}>
             New to the loop?{'  '}
-            <Text style={[styles.createLink, { color: colors.accent }]}>Create an{'\n'}Operative</Text>
+            <Text style={[styles.createLink, { color: colors.accent }]}>Create an Account</Text>
           </Text>
         </Pressable>
       </View>
-
-      <View style={styles.footer}>
-        <View style={styles.footerLinks}>
-          <Text style={[styles.footerLink, { color: colors.textPrimary }]}>Privacy</Text>
-          <Text style={[styles.footerLink, { color: colors.textPrimary }]}>Terms</Text>
-          <Text style={[styles.footerLink, { color: colors.textPrimary }]}>Support</Text>
-        </View>
-        <Text style={[styles.versionText, { color: colors.textMuted }]}>
-          SYSTEM V2.4.0 • LOCAL UPLINK STABLE
-        </Text>
-      </View>
-    </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: { flex: 1 },
+  keyboardContainer: { flex: 1 },
   container: { flex: 1 },
   content: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 24, paddingBottom: 30 },
   yellowBlob: { position: 'absolute', top: 60, left: -40, width: 140, height: 140, borderRadius: 999 },
@@ -163,8 +170,6 @@ const styles = StyleSheet.create({
     width: '100%', borderRadius: 24, borderWidth: 1, padding: 22,
     shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.06, shadowRadius: 16, elevation: 4,
   },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 12, marginBottom: 14 },
-  errorText: { fontSize: 13, fontWeight: '600', flex: 1 },
   fieldLabel: { fontSize: 14, fontWeight: '700', marginBottom: 8 },
   inputWrap: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, borderWidth: 1, height: 52, paddingHorizontal: 14, marginBottom: 18 },
   inputIcon: { marginRight: 10 },
@@ -183,8 +188,5 @@ const styles = StyleSheet.create({
   dividerText: { fontSize: 13, fontWeight: '500' },
   createText: { fontSize: 14, fontWeight: '500', textAlign: 'center' },
   createLink: { fontWeight: '800' },
-  footer: { marginTop: 40, alignItems: 'center' },
-  footerLinks: { flexDirection: 'row', gap: 28, marginBottom: 10 },
-  footerLink: { fontSize: 13, fontWeight: '700' },
-  versionText: { fontSize: 10, fontWeight: '600', letterSpacing: 1.2 },
 });
+

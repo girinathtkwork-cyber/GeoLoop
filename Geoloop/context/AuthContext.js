@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
       const { user: u } = await api.login(email, password);
       setUser(u);
       setIsAuthenticated(true);
-      return { success: true };
+      return { success: true, user: u };
     } catch (error) {
       return { success: false, error: error.message };
     } finally {
