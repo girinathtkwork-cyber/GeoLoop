@@ -1,4 +1,5 @@
 import * as authService from '../services/authService.js'
+import { validateSignupInput } from '../utils/validators.js'
 
 function handleError(res, error) {
   const statusCode = error.statusCode || 500
@@ -24,7 +25,20 @@ export async function signup(req, res) {
       })
     }
 
-    const { user, profile, stats } = await authService.signup({ email, password, username })
+    const v = validateSignupInput({ email, password, username });
+    if (!v.valid) {
+      return res.status(400).json({ 
+        success: false, 
+        message: v.message, 
+        code: 'VALIDATION_ERROR' 
+      });
+    }
+
+    const { user, profile, stats } = await authService.signup({ 
+      email: v.value.email, 
+      password: v.value.password, 
+      username: v.value.username 
+    })
 
     return res.status(201).json({
       success: true,

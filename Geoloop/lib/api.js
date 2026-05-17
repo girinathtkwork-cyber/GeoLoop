@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // ─── Configuration ──────────────────────────────────────────────
 // TODO: Update this when you deploy the backend
-const API_BASE_URL = 'http://10.0.2.2:5000'; // Android emulator → host localhost
+const API_BASE_URL = 'http://192.168.0.144:5000'; // LAN IP — works for physical iOS and Android devices on same WiFi
 
 const STORAGE_KEYS = {
   USER: '@geoloop_user',

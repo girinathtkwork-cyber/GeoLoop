@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../../context/AuthContext';
 import { useTheme } from '../../../context/ThemeContext';
+import { useToast } from '../../../context/ToastContext';
 
 function SettingRow({ title, detail, right, colors, icon, iconColor, iconBg }) {
   return (
@@ -24,10 +25,12 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { isDarkMode, toggleTheme, colors } = useTheme();
   const { logout } = useAuth();
+  const toast = useToast();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   async function handleLogout() {
     await logout();
+    toast.info('Signed out — see you soon');
     router.replace('/(auth)/SigninScreen');
   }
 

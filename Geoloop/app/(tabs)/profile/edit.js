@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useTheme } from '../../../context/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
+import { useToast } from '../../../context/ToastContext';
 import * as api from '../../../lib/api';
 
 export default function EditProfileScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const toast = useToast();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
@@ -37,9 +39,10 @@ export default function EditProfileScreen() {
     setSaving(true);
     try {
       await api.updateProfile(user.id, { username, email });
+      toast.success('Profile updated');
       router.back();
     } catch (e) {
-      Alert.alert('Error', e.message || 'Failed to save profile');
+      toast.error(e.message || 'Failed to save profile');
     } finally {
       setSaving(false);
     }
