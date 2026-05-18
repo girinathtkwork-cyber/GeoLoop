@@ -11,6 +11,7 @@ import passportRoutes from './routes/passportRoutes.js'
 //import leaderboardRoutes from './routes/leaderboardRoutes.js'
 import testRoutes from './routes/testRoutes.js'
 import otpRoutes from './routes/otpRoutes.js'
+import signupRoutes from './routes/signupRoutes.js'
 
 const app = express()
 
@@ -33,6 +34,7 @@ app.get('/', (req, res) => {
  * Routes
  */
 app.use('/auth', authRoutes)
+app.use('/auth', signupRoutes)
 app.use('/profile', profileRoutes)
 app.use('/stats', statsRoutes)
 app.use('/passport', passportRoutes)
