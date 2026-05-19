@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -57,11 +59,16 @@ export default function SignupScreen() {
   }
 
   return (
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
     >
       {/* Yellow decorative blob */}
       <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.2 }]} />
@@ -205,12 +212,14 @@ export default function SignupScreen() {
         </Text>
       </View>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   container: { flex: 1 },
-  content: { alignItems: 'center', paddingTop: 50, paddingHorizontal: 24, paddingBottom: 30 },
+  content: { alignItems: 'center', paddingTop: 50, paddingHorizontal: 24, paddingBottom: 60 },
   yellowBlob: { position: 'absolute', top: 40, right: -50, width: 160, height: 160, borderRadius: 999 },
   pinkBlob: { position: 'absolute', bottom: 100, left: -60, width: 140, height: 140, borderRadius: 999 },
   globeWrap: {

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -48,11 +50,16 @@ export default function SigninScreen() {
   }
 
   return (
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
+      style={styles.container}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
     >
       <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.25 }]} />
 
@@ -146,12 +153,14 @@ export default function SigninScreen() {
         </Text>
       </View>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   container: { flex: 1 },
-  content: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 24, paddingBottom: 30 },
+  content: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 24, paddingBottom: 60 },
   yellowBlob: { position: 'absolute', top: 60, left: -40, width: 140, height: 140, borderRadius: 999 },
   globeWrap: {
     width: 60, height: 60, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 14,
