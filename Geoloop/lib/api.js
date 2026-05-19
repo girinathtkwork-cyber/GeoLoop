@@ -8,7 +8,7 @@
  *   POST /auth/login             → { email, password }
  *   POST /auth/logout
  *   GET  /profile/:id
- *   PUT  /profile/:id            → { username?, email?, avatar_url?, bio? }
+ *   PUT  /profile/:id            → { username?, email?, avatar_url? }
  *   GET  /stats/:id
  *   PUT  /stats/:id              → { ...fields }
  *   PATCH /stats/:id/increment   → { xp?, energy?, loop_points? }

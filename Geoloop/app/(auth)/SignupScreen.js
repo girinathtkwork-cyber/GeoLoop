@@ -61,22 +61,19 @@ export default function SignupScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <KeyboardAvoidingView
-        style={styles.keyboardContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(12, insets.top) : 0}
-      >
-        <ScrollView
-          style={[styles.container, { backgroundColor: colors.background }]}
-          contentContainerStyle={[styles.content, { paddingBottom: Math.max(30, insets.bottom + 20) }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-        >
-          {/* Yellow decorative blob */}
-          <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.2 }]} />
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+    >
+      {/* Yellow decorative blob */}
+      <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.2 }]} />
       <View style={[styles.pinkBlob, { backgroundColor: colors.accentSoft, opacity: 0.4 }]} />
 
       {/* Globe icon */}
@@ -208,17 +205,16 @@ export default function SignupScreen() {
           </Text>
         </Pressable>
       </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  keyboardContainer: { flex: 1 },
+  flex: { flex: 1 },
   container: { flex: 1 },
-  content: { alignItems: 'center', paddingTop: 50, paddingHorizontal: 24, paddingBottom: 30 },
+  content: { alignItems: 'center', paddingTop: 50, paddingHorizontal: 24, paddingBottom: 60 },
   yellowBlob: { position: 'absolute', top: 40, right: -50, width: 160, height: 160, borderRadius: 999 },
   pinkBlob: { position: 'absolute', bottom: 100, left: -60, width: 140, height: 140, borderRadius: 999 },
   globeWrap: {

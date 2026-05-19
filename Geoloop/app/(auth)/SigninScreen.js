@@ -52,21 +52,18 @@ export default function SigninScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <KeyboardAvoidingView
-        style={styles.keyboardContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? Math.max(12, insets.top) : 0}
-      >
-        <ScrollView
-          style={[styles.container, { backgroundColor: colors.background }]}
-          contentContainerStyle={[styles.content, { paddingBottom: Math.max(30, insets.bottom + 20) }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
-        >
-          <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.25 }]} />
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+    >
+      <View style={[styles.yellowBlob, { backgroundColor: colors.warning, opacity: 0.25 }]} />
 
       <View style={[styles.globeWrap, { backgroundColor: colors.accent }]}>
         <Ionicons name="globe-outline" size={32} color="#fff" />
@@ -146,17 +143,16 @@ export default function SigninScreen() {
           </Text>
         </Pressable>
       </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+
+    </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  keyboardContainer: { flex: 1 },
+  flex: { flex: 1 },
   container: { flex: 1 },
-  content: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 24, paddingBottom: 30 },
+  content: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 24, paddingBottom: 60 },
   yellowBlob: { position: 'absolute', top: 60, left: -40, width: 140, height: 140, borderRadius: 999 },
   globeWrap: {
     width: 60, height: 60, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 14,
