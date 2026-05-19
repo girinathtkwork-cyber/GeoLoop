@@ -1,6 +1,6 @@
 import supabase from '../config/supabase.js'
 import bcrypt from 'bcrypt'
-
+import { sendOtpEmail } from './emailService.js'
 const OTP_LENGTH = 4
 const OTP_EXPIRY_MINUTES = 5
 const MAX_OTP_ATTEMPTS = 5
@@ -101,10 +101,8 @@ export const requestOtp = async (
     )
   }
 
-  //Have to replace with email service later
-  console.log(
-    `[OTP] ${email} => ${rawOtp}`
-  )
+  //Replaced with email service later
+  await sendOtpEmail(email, rawOtp)
 
   return true
 }
