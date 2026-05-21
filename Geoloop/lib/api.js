@@ -17,10 +17,20 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Constants from 'expo-constants';
 
 // ─── Configuration ──────────────────────────────────────────────
-// TODO: Update this when you deploy the backend
-const API_BASE_URL = 'http://10.75.195.64:5000'; // LAN IP — works for physical iOS and Android devices on same WiFi
+// Priority: explicit env var → Metro dev host (auto-detected) → localhost fallback
+function resolveApiBaseUrl() {
+  if (process.env.EXPO_PUBLIC_API_BASE_URL) return process.env.EXPO_PUBLIC_API_BASE_URL;
+  // hostUri is e.g. "192.168.0.144:8081" — same IP the phone is already using for Metro
+  const hostUri = Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
+  const host = hostUri?.split(':')[0];
+  if (host) return `http://${host}:5000`;
+  return 'http://localhost:5000';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const STORAGE_KEYS = {
   USER: '@geoloop_user',
@@ -30,10 +40,14 @@ const STORAGE_KEYS = {
 // ─── HTTP Helper ────────────────────────────────────────────────
 
 async function request(method, path, body = null) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10_000);
+
   try {
     const options = {
       method,
       headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
     };
 
     if (body && method !== 'GET') {
@@ -53,11 +67,16 @@ async function request(method, path, body = null) {
 
     return { success: true, data: json.data ?? json };
   } catch (err) {
+    const timedOut = err.name === 'AbortError';
     return {
       success: false,
-      error: err.message || 'Network error — is the backend running?',
+      error: timedOut
+        ? 'Network error — server did not respond in time'
+        : (err.message || 'Network error — is the backend running?'),
       code: 'NETWORK_ERROR',
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
