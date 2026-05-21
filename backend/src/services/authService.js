@@ -1,8 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import  supabase  from '../config/supabase.js'
 import { AuthAppError, mapAuthError, mapConfigError } from '../utils/authErrors.js'
-import { checkLock, recordFailure, resetAttempts } from '../utils/loginLockout.js'
-import ws from 'ws'
 
 function getServiceRoleClient() {
   const url = process.env.SUPABASE_URL
@@ -12,18 +10,15 @@ function getServiceRoleClient() {
     throw mapConfigError()
   }
 
-  return createClient(url, serviceRoleKey, { // creates admin client - power to do anything
+  return createClient(url, serviceRoleKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,
     },
-    realtime: {
-      transport: ws,
-    },
   })
 }
 
-function sanitizeUser(user) {  // return only safe user data
+function sanitizeUser(user) {
   if (!user) return null
 
   return {
@@ -115,25 +110,14 @@ export async function signup({ email, password, username }) {
 
 export async function login({ email, password }) {
   try {
-    const ms = checkLock(email);
-    if (ms) {
-      throw new AuthAppError(`Account temporarily locked. Try again in ${Math.ceil(ms/60000)} minute(s).`, 423, 'ACCOUNT_LOCKED');
-    }
-
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     })
 
     if (error) {
-      const st = recordFailure(email);
-      if (st.lockedUntil) {
-        throw new AuthAppError(`Account temporarily locked. Try again in ${Math.ceil((st.lockedUntil-Date.now())/60000)} minute(s).`, 423, 'ACCOUNT_LOCKED');
-      }
       throw mapAuthError(error)
     }
-
-    resetAttempts(email);
 
     return {
       user: sanitizeUser(data.user),
