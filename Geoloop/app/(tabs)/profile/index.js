@@ -23,6 +23,12 @@ import { useToast } from '../../../context/ToastContext';
 import * as api from '../../../lib/api';
 import { canUploadProfileImages, uploadProfileImage } from '../../../lib/profileStorage';
 
+function formatJoinedDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
 const AVATAR_PRESETS = [
   { id: 'rocket', icon: 'rocket', color: '#c0092e', bg: '#ffe5eb' },
   { id: 'trail', icon: 'navigate', color: '#1fb7a6', bg: '#dcfbf6' },
@@ -56,6 +62,7 @@ export default function PlayerProfileScreen() {
     email: '',
     avatar_url: '',
     avatar_preset: 'rocket',
+    bio: '',
   });
 
   useEffect(() => {
@@ -85,6 +92,8 @@ export default function PlayerProfileScreen() {
   const loopPoints = stats?.loop_points ?? 0;
   const avatarUrl = profile?.avatar_url || '';
   const avatarPreset = profile?.avatar_preset || 'rocket';
+  const bio = profile?.bio ?? '';
+  const createdAt = profile?.created_at ?? null;
   const selectedAvatar = AVATAR_PRESETS.find((item) => item.id === avatarPreset) || AVATAR_PRESETS[0];
   const draftSelectedAvatar = AVATAR_PRESETS.find((item) => item.id === draft.avatar_preset) || AVATAR_PRESETS[0];
 
@@ -121,6 +130,7 @@ export default function PlayerProfileScreen() {
       email,
       avatar_url: avatarUrl,
       avatar_preset: avatarPreset,
+      bio,
     });
     setAvatarFailed(false);
     setPendingAvatar(null);
@@ -130,7 +140,7 @@ export default function PlayerProfileScreen() {
   async function handleChooseAvatar() {
     try {
       if (!canUploadProfileImages()) {
-        toast.warning('Image upload is not configured. Paste an image URL instead.');
+        toast.warning('Image upload is not configured. Pick one of the preset avatars instead.');
         return;
       }
 
@@ -163,6 +173,7 @@ export default function PlayerProfileScreen() {
 
   async function handleSaveProfile() {
     const cleanUsername = draft.username.trim() || username;
+    const cleanBio = (draft.bio ?? '').trim();
     let nextAvatarUrl = draft.avatar_url.trim();
 
     setSaving(true);
@@ -174,6 +185,7 @@ export default function PlayerProfileScreen() {
       const updated = await api.updateProfile(user.id, {
         username: cleanUsername,
         avatar_url: nextAvatarUrl || null,
+        bio: cleanBio,
       });
 
       setProfile((current) => ({
@@ -183,6 +195,7 @@ export default function PlayerProfileScreen() {
         email: updated?.email ?? email,
         avatar_url: updated?.avatar_url ?? nextAvatarUrl,
         avatar_preset: updated?.avatar_preset ?? draft.avatar_preset,
+        bio: updated?.bio ?? cleanBio,
       }));
       setAvatarFailed(false);
       setPendingAvatar(null);
@@ -306,6 +319,24 @@ export default function PlayerProfileScreen() {
 
         <View style={[styles.sectionCard, styles.softShadow, { backgroundColor: colors.surface }]}>
           <View style={styles.sectionTitleRow}>
+            <Ionicons name="person-circle-outline" size={20} color={colors.accent} />
+            <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>About</Text>
+          </View>
+          <Text style={[styles.bioText, { color: bio ? colors.textPrimary : colors.textMuted }]}>
+            {bio || 'Tell other explorers about yourself'}
+          </Text>
+          {createdAt ? (
+            <View style={styles.joinedRow}>
+              <Ionicons name="calendar-outline" size={16} color={colors.textSecondary} />
+              <Text style={[styles.joinedText, { color: colors.textSecondary }]}>
+                Joined {formatJoinedDate(createdAt)}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View style={[styles.sectionCard, styles.softShadow, { backgroundColor: colors.surface }]}>
+          <View style={styles.sectionTitleRow}>
             <Ionicons name="bar-chart" size={20} color={colors.accent} />
             <Text style={[styles.sectionHeader, { color: colors.textPrimary }]}>Explorer Stats</Text>
           </View>
@@ -414,15 +445,17 @@ export default function PlayerProfileScreen() {
               style={[styles.input, styles.readOnlyInput, { borderColor: colors.border, color: colors.textSecondary }]}
             />
 
-            <Text style={[styles.inputLabel, { color: colors.textPrimary }]}>Profile Picture URL</Text>
+            <Text style={[styles.inputLabel, { color: colors.textPrimary }]}>Bio</Text>
             <TextInput
-              value={draft.avatar_url}
-              onChangeText={(value) => setDraft((current) => ({ ...current, avatar_url: value }))}
-              placeholder="https://..."
+              value={draft.bio}
+              onChangeText={(value) => setDraft((current) => ({ ...current, bio: value }))}
+              placeholder="Tell other explorers about yourself"
               placeholderTextColor={colors.textMuted}
-              style={[styles.input, { borderColor: colors.border, color: colors.textPrimary }]}
-              autoCapitalize="none"
-              keyboardType="url"
+              style={[styles.input, styles.bioInput, { borderColor: colors.border, color: colors.textPrimary }]}
+              multiline
+              numberOfLines={3}
+              maxLength={200}
+              textAlignVertical="top"
             />
 
             <View style={styles.avatarPresetRow}>
@@ -940,6 +973,25 @@ const styles = StyleSheet.create({
   },
   readOnlyInput: {
     backgroundColor: '#f8f1f3',
+  },
+  bioInput: {
+    minHeight: 84,
+    paddingTop: 12,
+    paddingBottom: 12,
+  },
+  bioText: {
+    marginTop: 8,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  joinedRow: {
+    marginTop: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  joinedText: {
+    fontSize: 13,
   },
   avatarPresetRow: {
     flexDirection: 'row',
