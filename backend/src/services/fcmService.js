@@ -1,9 +1,14 @@
-import admin from '../config/firebase.js'
+// import admin from '../config/firebase.js'
 
 export async function sendTestNotification(
   fcmToken,
   name
 ) {
+  throw new Error(
+    'FCM is temporarily disabled until Firebase environment variables are configured'
+  )
+
+  /*
   try {
 
     const message = {
@@ -39,4 +44,5 @@ export async function sendTestNotification(
 
     throw error
   }
+  */
 }
